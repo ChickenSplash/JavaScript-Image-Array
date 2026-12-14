@@ -1,3 +1,6 @@
-@forward "layout";
-@forward "modules";
+// Random Image Fetcher: the after-party edition.
+// Compile with:  npm run build   (or: sass scss/style.scss css/style.css)
 @forward "utilities";
+@forward "base";
+@forward "modules";
+@forward "layout";

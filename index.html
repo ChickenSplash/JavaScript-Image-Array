@@ -1,67 +1,290 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-level="1">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob: https://picsum.photos https://*.picsum.photos; connect-src 'self' https://picsum.photos https://*.picsum.photos; object-src 'none'; base-uri 'self'; form-action 'none'">
+    <meta name="description" content="Fetch random photos, build collections and throw a small rave while you do it. No backend, everything stays in your browser.">
+    <meta name="theme-color" content="#06030d">
+    <meta name="color-scheme" content="dark">
     <title>Random Image Fetcher</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="preload" href="fonts/monoton-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/chakra-petch-500.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <header class="container">
-        <h1>Random Image Fetcher</h1>
+    <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+        <symbol id="i-sound-on" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></symbol>
+        <symbol id="i-sound-off" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></symbol>
+        <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></symbol>
+        <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol>
+        <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></symbol>
+        <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
+        <symbol id="i-expand" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="m21 3-7 7"/><path d="m3 21 7-7"/></symbol>
+        <symbol id="i-external" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></symbol>
+        <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></symbol>
+        <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/></symbol>
+        <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+        <symbol id="i-swap" viewBox="0 0 24 24"><path d="m17 1 4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="m7 23-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></symbol>
+        <symbol id="i-prev" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+        <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+        <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+        <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></symbol>
+        <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></symbol>
+        <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
+    </svg>
+
+    <canvas id="backdrop" class="backdrop" aria-hidden="true"></canvas>
+    <a class="skip-link" href="#stage">Skip to the image</a>
+
+    <header class="topbar container">
+        <div class="brand">
+            <h1 class="logo" data-beat>
+                <span class="logo__word">Random</span>
+                <span class="logo__word">Image</span>
+                <span class="logo__word">Fetcher</span>
+            </h1>
+            <p class="tagline">No backend. No bouncer. Just pixels.</p>
+        </div>
+
+        <div class="rig" aria-hidden="true">
+            <canvas id="discoball" class="rig__ball"></canvas>
+        </div>
+
+        <div class="booth" role="group" aria-label="Show controls">
+            <canvas id="eq" class="booth__eq" width="96" height="36" aria-hidden="true"></canvas>
+            <div class="booth__sound">
+                <button id="sound-btn" class="btn btn--sound" type="button" aria-pressed="false" title="Toggle the soundtrack (M)">
+                    <svg class="icon icon--on" aria-hidden="true" focusable="false"><use href="#i-sound-on"/></svg>
+                    <svg class="icon icon--off" aria-hidden="true" focusable="false"><use href="#i-sound-off"/></svg>
+                    <span id="sound-label">Sound off</span>
+                </button>
+                <input id="volume" class="range range--mini" type="range" min="0" max="100" step="1" value="70" aria-label="Volume">
+            </div>
+            <fieldset id="level" class="segmented">
+                <legend class="sr-only">Intensity</legend>
+                <label class="segmented__item"><input type="radio" name="level" value="0"><span>Chill</span></label>
+                <label class="segmented__item"><input type="radio" name="level" value="1" checked><span>Party</span></label>
+                <label class="segmented__item"><input type="radio" name="level" value="2"><span>Rave</span></label>
+            </fieldset>
+            <button id="help-btn" class="btn btn--icon" type="button" aria-haspopup="dialog" aria-label="Keyboard shortcuts">
+                <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-help"/></svg>
+            </button>
+        </div>
     </header>
-    <div class="image-preview">
-        <div class="image-container">
-            <div class="loader"></div>
-            <img id="randomImage" src="#" alt="Random Image">
-        </div>
-    </div>
-    <div class="container image-controls">
-        <div class="arrow-button">
-            <button id="prev-btn" onclick="prevImage()" class="btn">&lt;</button>
-            <span class="counter">0</span>
-            <button id="next-btn" onclick="nextImage()" class="btn">></button>
-        </div>
-        <div class="main-button">
-            <button onclick="initiateLoading()" class="btn">
-                <span>Fetch Image</span>
+
+    <main class="container layout">
+        <section class="layout__stage" aria-label="Current image">
+            <div id="stage" class="stage" tabindex="-1" data-state="loading">
+                <div class="stage__frame" data-beat>
+                    <div class="stage__screen">
+                        <div id="stage-media" class="stage__media"></div>
+                        <canvas id="stage-fx" class="stage__fx" aria-hidden="true" hidden></canvas>
+                        <div class="stage__foil" aria-hidden="true"></div>
+                        <div class="stage__glare" aria-hidden="true"></div>
+                        <div class="stage__status">
+                            <div class="stage__loader" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                            <p id="stage-message" class="stage__message" role="status" aria-live="polite">Warming up the lights</p>
+                            <button id="stage-retry" class="btn btn--primary" type="button" hidden>Try again</button>
+                        </div>
+                    </div>
+                </div>
+                <button id="prev-btn" class="stage__nav stage__nav--prev" type="button" aria-label="Previous image" disabled>
+                    <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-prev"/></svg>
+                </button>
+                <button id="next-btn" class="stage__nav stage__nav--next" type="button" aria-label="Next image" disabled>
+                    <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-next"/></svg>
+                </button>
+            </div>
+
+            <div class="caption panel">
+                <p class="caption__meta" aria-live="polite">
+                    <span id="shot-id" class="caption__id">#</span>
+                    <span id="shot-author" class="caption__author">Nothing on the decks yet</span>
+                    <span id="shot-size" class="caption__size"></span>
+                </p>
+                <div class="caption__actions">
+                    <button id="save-btn" class="btn btn--heart" type="button" aria-pressed="false" title="Save to the active collection (S)" disabled>
+                        <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-heart"/></svg>
+                        <span id="save-label">Save</span>
+                    </button>
+                    <button id="download-btn" class="btn" type="button" title="Download (D)" disabled>
+                        <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>
+                        <span>Download</span>
+                    </button>
+                    <button id="copy-btn" class="btn" type="button" title="Copy the image link" disabled>
+                        <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-link"/></svg>
+                        <span>Copy link</span>
+                    </button>
+                    <button id="zoom-btn" class="btn" type="button" title="View large (F)" disabled>
+                        <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-expand"/></svg>
+                        <span>Expand</span>
+                    </button>
+                    <a id="source-link" class="btn" target="_blank" rel="noopener noreferrer" hidden>
+                        <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-external"/></svg>
+                        <span>Unsplash</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <aside class="layout__deck deck" aria-label="Controls">
+            <button id="drop-btn" class="drop" type="button" data-beat>
+                <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-bolt"/></svg>
+                <span id="drop-label" class="drop__label">Drop an image</span>
+                <kbd class="drop__key">Space</kbd>
             </button>
+
+            <form id="size-form" class="panel" novalidate>
+                <h2 class="panel__title">Dimensions</h2>
+                <div class="dims">
+                    <label class="field">
+                        <span class="field__label">Width</span>
+                        <input id="width" class="input" type="number" inputmode="numeric" min="16" max="5000" step="1" value="1280" required aria-describedby="size-error">
+                    </label>
+                    <button id="swap-btn" class="btn btn--icon" type="button" aria-label="Swap width and height">
+                        <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-swap"/></svg>
+                    </button>
+                    <label class="field">
+                        <span class="field__label">Height</span>
+                        <input id="height" class="input" type="number" inputmode="numeric" min="16" max="5000" step="1" value="720" required aria-describedby="size-error">
+                    </label>
+                </div>
+                <p id="size-error" class="field-error" role="alert" hidden></p>
+                <div id="presets" class="chips" role="group" aria-label="Size presets">
+                    <button class="chip" type="button" data-w="1280" data-h="720">HD</button>
+                    <button class="chip" type="button" data-w="1920" data-h="1080">Full HD</button>
+                    <button class="chip" type="button" data-w="1080" data-h="1080">Square</button>
+                    <button class="chip" type="button" data-w="1080" data-h="1350">Portrait</button>
+                    <button class="chip" type="button" data-w="2560" data-h="1080">Ultrawide</button>
+                    <button class="chip" type="button" data-screen>My screen</button>
+                </div>
+            </form>
+
+            <div class="panel">
+                <h2 class="panel__title">FX</h2>
+                <label class="switch">
+                    <input id="grayscale" type="checkbox">
+                    <span class="switch__track" aria-hidden="true"></span>
+                    <span>Greyscale</span>
+                </label>
+                <label class="slider">
+                    <span>Blur</span>
+                    <input id="blur" class="range" type="range" min="0" max="10" step="1" value="0">
+                    <output id="blur-out" for="blur">0</output>
+                </label>
+            </div>
+
+            <div class="panel">
+                <h2 class="panel__title">Collections</h2>
+                <form id="email-form" class="email-form" novalidate>
+                    <label class="sr-only" for="email">Email address for a new collection</label>
+                    <input id="email" class="input" type="email" inputmode="email" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Add an email" maxlength="128" aria-describedby="email-error">
+                    <button class="btn btn--icon btn--primary" type="submit" aria-label="Add email">
+                        <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>
+                    </button>
+                </form>
+                <p id="email-error" class="field-error" role="alert" hidden></p>
+                <div id="email-list" class="chips chips--stack" role="radiogroup" aria-label="Active collection"></div>
+                <p id="email-hint" class="hint">Each email gets its own collection. Nothing is sent anywhere.</p>
+            </div>
+        </aside>
+
+        <section class="layout__reel reel panel" aria-labelledby="reel-title">
+            <div class="reel__head">
+                <h2 id="reel-title" class="panel__title">History</h2>
+                <span id="counter" class="counter">0 / 0</span>
+                <button id="clear-history" class="btn btn--ghost" type="button" disabled>Clear</button>
+            </div>
+            <ol id="reel" class="reel__strip" aria-label="Previously fetched images"></ol>
+        </section>
+
+        <section class="layout__collection collection" aria-labelledby="collection-title">
+            <header class="collection__head">
+                <div class="collection__heading">
+                    <h2 id="collection-title" class="collection__title">No collections yet</h2>
+                    <span id="collection-count" class="badge" hidden></span>
+                </div>
+                <div class="collection__actions">
+                    <button id="mail-btn" class="btn" type="button" hidden>
+                        <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg><span>Email it</span>
+                    </button>
+                    <button id="copy-all-btn" class="btn" type="button" hidden>
+                        <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-copy"/></svg><span>Copy links</span>
+                    </button>
+                    <button id="export-btn" class="btn" type="button" hidden>
+                        <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-download"/></svg><span>Export</span>
+                    </button>
+                    <button id="import-btn" class="btn" type="button">
+                        <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-upload"/></svg><span>Import</span>
+                    </button>
+                    <button id="delete-collection-btn" class="btn btn--danger" type="button" hidden>
+                        <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-trash"/></svg><span id="delete-collection-label">Delete</span>
+                    </button>
+                    <input id="import-file" class="sr-only" type="file" accept="application/json,.json" tabindex="-1" aria-label="Import collections from a JSON file">
+                </div>
+            </header>
+            <p id="collection-empty" class="collection__empty"></p>
+            <div id="grid" class="grid"></div>
+        </section>
+    </main>
+
+    <footer class="container footer">
+        <p>Photos served by <a href="https://picsum.photos" target="_blank" rel="noopener noreferrer">Lorem Picsum</a>. Everything you save lives in this browser only.</p>
+        <p>Press <kbd>?</kbd> for shortcuts. Music and lights are generated live in your browser.</p>
+    </footer>
+
+    <div id="toasts" class="toasts" role="region" aria-label="Notifications"></div>
+
+    <dialog id="lightbox" class="lightbox" aria-label="Image viewer">
+        <div class="lightbox__media">
+            <img id="lightbox-img" class="lightbox__img" alt="">
         </div>
-        <div class="dimensions">
-            <span>Dimensions: </span>
-            <input id="width" type="number" placeholder="Width" name="width" max="9999" value="1280">
-            <span>x</span>
-            <input id="height" type="number" placeholder="Height" name="height" max="9999" value="720">
+        <div class="lightbox__bar">
+            <p id="lightbox-caption" class="lightbox__caption"></p>
+            <div class="lightbox__actions">
+                <button id="lightbox-prev" class="btn btn--icon" type="button" aria-label="Previous image">
+                    <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-prev"/></svg>
+                </button>
+                <button id="lightbox-next" class="btn btn--icon" type="button" aria-label="Next image">
+                    <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-next"/></svg>
+                </button>
+                <button id="lightbox-download" class="btn btn--icon" type="button" aria-label="Download image">
+                    <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>
+                </button>
+                <button id="lightbox-close" class="btn btn--icon" type="button" aria-label="Close viewer">
+                    <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-close"/></svg>
+                </button>
+            </div>
         </div>
-        <div class="add-email">
-            <input id="email" type="text" placeholder="Add an Email" name="notemail" maxlength="128">
-            <button onclick="addEmail()" class="btn">
-                <span>+</span>
-            </button>
-        </div>
-        <div class="main-button">
-            <button onclick="addToCollection()" class="btn">
-                <span>Add To Collection</span>
-            </button>
-        </div>
-        <div class="selector">
-            <select id="emailSelect">
-                <!-- Options added dynamically -->
-            </select>
-        </div>
+    </dialog>
+
+    <dialog id="help" class="sheet" aria-labelledby="help-title">
+        <h2 id="help-title" class="sheet__title">Shortcuts</h2>
+        <dl class="keys">
+            <div><dt><kbd>Space</kbd></dt><dd>Drop a new image</dd></div>
+            <div><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Step through history</dd></div>
+            <div><dt><kbd>S</kbd></dt><dd>Save to (or remove from) the active collection</dd></div>
+            <div><dt><kbd>D</kbd></dt><dd>Download the current image</dd></div>
+            <div><dt><kbd>F</kbd></dt><dd>View the current image large</dd></div>
+            <div><dt><kbd>M</kbd></dt><dd>Sound on or off</dd></div>
+            <div><dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></dt><dd>Chill, Party, Rave</dd></div>
+            <div><dt><kbd>?</kbd></dt><dd>This sheet</dd></div>
+        </dl>
+        <p class="hint">Lights too much? Chill mode calms everything down and is remembered next time.</p>
+        <form method="dialog"><button class="btn btn--primary" type="submit">Got it</button></form>
+    </dialog>
+
+    <canvas id="sparkles" class="sparkles" aria-hidden="true"></canvas>
+
+    <div id="boot-error" class="boot-error" role="alert" hidden>
+        <h2>The lights did not come on</h2>
+        <p>The app could not start. If you opened this file straight from disk, serve the folder instead, for example with <code>python -m http.server</code>, then open <code>http://localhost:8000</code>.</p>
     </div>
-    <div class="container message">
-        <div class="popup is-hidden">
-            <span><!-- Message added dynamically --></span>
-        </div>
-    </div>
-    <div class="container image-array-header">
-        <!-- Message added dynamically -->
-    </div>
-    <div class="container image-array">
-        <!-- Images load dynamically -->
-    </div>
-    <script src="js/jquery-3.7.1.min.js"></script>
-    <script src="js/app.js"></script>
+    <noscript><div class="boot-error" role="alert"><h2>JavaScript is off</h2><p>This page needs JavaScript to fetch images.</p></div></noscript>
+
+    <script src="js/boot-check.js" defer></script>
+    <script type="module" src="js/main.js"></script>
 </body>
 </html>

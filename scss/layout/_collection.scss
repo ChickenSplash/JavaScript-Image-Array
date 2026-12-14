@@ -1,0 +1,212 @@
+@use "../utilities" as *;
+
+.collection {
+    margin-top: 1.5rem;
+}
+
+.collection__head {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding-bottom: 1rem;
+
+    // A glowing rule in the palette colours.
+    &::after {
+        content: "";
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        height: 2px;
+        background: linear-gradient(90deg, neon(1), neon(2), neon(3), transparent);
+        border-radius: 2px;
+        box-shadow: 0 0 14px neon(1, 60%, 0.8);
+    }
+}
+
+.collection__heading {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    align-items: center;
+    min-width: 0;
+}
+
+.collection__title {
+    font-size: clamp(1.3rem, 1rem + 1.7vw, 2.3rem);
+    font-weight: 700;
+    line-height: 1.12;
+    overflow-wrap: anywhere;
+    color: transparent;
+    background: linear-gradient(90deg, #fff, neon(2, 76%) 55%, neon(1, 72%));
+    -webkit-background-clip: text;
+    background-clip: text;
+}
+
+.collection__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.collection__empty {
+    padding: 2.5rem 1.5rem;
+    margin-top: 1.5rem;
+    text-align: center;
+    text-wrap: balance;
+    color: var(--ink-dim);
+    background: rgb(16 9 32 / 0.4);
+    border: 1px dashed rgb(255 255 255 / 0.2);
+    border-radius: var(--radius);
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+    gap: 1rem;
+    margin-top: 1.25rem;
+}
+
+.card {
+    position: relative;
+    overflow: hidden;
+    background: #120a22;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    transition:
+        translate 0.25s $ease-spring,
+        border-color 0.2s,
+        box-shadow 0.25s;
+    animation: card-in 0.5s $ease-out both;
+
+    @include calm {
+        animation: none;
+    }
+
+    &:hover,
+    &:focus-within {
+        border-color: neon(1, 66%, 0.9);
+        box-shadow:
+            0 12px 34px rgb(0 0 0 / 0.5),
+            0 0 26px neon(1, 60%, 0.42);
+        translate: 0 -5px;
+    }
+
+    &.is-broken .card__img {
+        visibility: hidden;
+    }
+}
+
+.card__open {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    padding: 0;
+    overflow: hidden;
+    cursor: zoom-in;
+    background: none;
+    border: 0;
+
+    &:focus-visible {
+        outline-offset: -3px;
+    }
+
+    // A streak of light crossing the photo on hover.
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(115deg, transparent 40%, rgb(255 255 255 / 0.3) 50%, transparent 60%);
+        translate: -120% 0;
+        transition: translate 0.7s $ease-out;
+
+        .card:hover & {
+            translate: 120% 0;
+        }
+    }
+}
+
+.card__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: scale 0.5s $ease-out;
+
+    .card:hover & {
+        scale: 1.06;
+    }
+}
+
+.card__meta {
+    display: flex;
+    gap: 0.5rem;
+    align-items: baseline;
+    padding: 0.55rem 0.7rem 0.65rem;
+    font-size: 0.8rem;
+}
+
+.card__id {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: neon(2, 74%);
+}
+
+.card__author {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.card__size {
+    font-size: 0.72rem;
+    color: var(--ink-faint);
+}
+
+.card__remove {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    color: #fff;
+    cursor: pointer;
+    background: rgb(8 4 18 / 0.72);
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    opacity: 0;
+    scale: 0.8;
+    transition:
+        opacity 0.2s,
+        scale 0.2s $ease-spring,
+        background-color 0.2s,
+        box-shadow 0.2s;
+
+    .card:hover &,
+    .card:focus-within &,
+    &:focus-visible {
+        opacity: 1;
+        scale: 1;
+    }
+
+    // Touch screens have no hover, so the button is always there.
+    @media (hover: none) {
+        opacity: 1;
+        scale: 1;
+    }
+
+    &:hover {
+        background: var(--danger);
+        border-color: transparent;
+        box-shadow: 0 0 16px rgb(255 77 109 / 0.65);
+    }
+}

@@ -1,0 +1,346 @@
+@use "../utilities" as *;
+
+.stage {
+    position: relative;
+    display: grid;
+    place-items: center;
+    padding: 0.75rem clamp(0.25rem, 3vw, 3.25rem);
+    perspective: 1400px;
+    outline: none;
+}
+
+// The frame takes the exact proportions of the requested image. It is as wide as the
+// column allows, never taller than about two thirds of the window, and never blown up
+// beyond the image's real pixel width.
+.stage__frame {
+    --ratio: 1.7778;
+    --w: 1280;
+    --rx: 0deg;
+    --ry: 0deg;
+    --gx: 50%;
+    --gy: 40%;
+    --beat: 0;
+
+    position: relative;
+    width: min(100%, calc(68vh * var(--ratio)), max(300px, calc(var(--w) * 1px)));
+    aspect-ratio: var(--ratio);
+    min-height: 120px;
+    border-radius: 20px;
+    transform: rotateX(var(--rx)) rotateY(var(--ry));
+    transform-style: preserve-3d;
+
+    &.is-slamming {
+        animation: slam 0.6s $ease-out;
+    }
+
+    // A neon tube running round the frame: a rotating conic gradient, masked down to a ring.
+    &::before,
+    &::after {
+        content: "";
+        position: absolute;
+        inset: -4px;
+        padding: 4px;
+        pointer-events: none;
+        background: conic-gradient(from var(--spin), neon(1), neon(2), neon(3), neon(1));
+        border-radius: 24px;
+        -webkit-mask:
+            linear-gradient(#000 0 0) content-box,
+            linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor;
+        mask:
+            linear-gradient(#000 0 0) content-box exclude,
+            linear-gradient(#000 0 0);
+        animation: spin 5s linear infinite;
+
+        @include calm {
+            animation: none;
+        }
+
+        @include rave {
+            animation-duration: 2.4s;
+        }
+    }
+
+    // The same ring again, thicker and blurred, as the tube's glow. It breathes with the beat.
+    &::after {
+        inset: -8px;
+        padding: 10px;
+        border-radius: 28px;
+        filter: blur(18px);
+        opacity: calc(0.5 + 0.5 * var(--beat));
+
+        @include calm {
+            opacity: 0.35;
+        }
+    }
+}
+
+.stage__screen {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    isolation: isolate;
+    background: #0b0616;
+    border-radius: inherit;
+}
+
+.stage__media,
+.stage__img,
+.stage__fx,
+.stage__foil,
+.stage__glare,
+.stage__status {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.stage__img {
+    object-fit: cover;
+    user-select: none;
+
+    &.is-entering {
+        animation: enter 0.55s $ease-out both;
+    }
+}
+
+.stage__fx {
+    z-index: 1;
+    max-width: none;
+}
+
+// Holographic foil: one band of palette-coloured sheen that slides as the frame tilts.
+// Kept faint so it reads as a reflection on glass and never recolours the photo.
+.stage__foil {
+    z-index: 2;
+    pointer-events: none;
+    background: linear-gradient(
+        115deg,
+        transparent 38%,
+        neon(1, 60%, 0.55) 45%,
+        neon(2, 60%, 0.55) 50%,
+        neon(3, 60%, 0.55) 55%,
+        transparent 62%
+    );
+    background-position: var(--gx) var(--gy);
+    background-size: 260% 260%;
+    mix-blend-mode: screen;
+    opacity: 0.16;
+
+    @include calm {
+        display: none;
+    }
+
+    @include rave {
+        opacity: 0.24;
+    }
+}
+
+// A soft highlight that follows the pointer, as if the image were under glass.
+.stage__glare {
+    z-index: 3;
+    pointer-events: none;
+    background: radial-gradient(circle at var(--gx) var(--gy), rgb(255 255 255 / 0.22), transparent 42%);
+    mix-blend-mode: overlay;
+
+    @include calm {
+        display: none;
+    }
+}
+
+// ---------- Loading and error overlay ----------
+
+.stage__status {
+    z-index: 4;
+    display: grid;
+    gap: 0.9rem;
+    place-content: center;
+    justify-items: center;
+    padding: 1rem;
+    overflow: hidden;
+    text-align: center;
+    visibility: hidden;
+    background: rgb(6 3 13 / 0.5);
+    opacity: 0;
+    backdrop-filter: blur(5px) saturate(170%);
+    transition:
+        opacity 0.25s,
+        visibility 0.25s;
+
+    .stage[data-state="loading"] &,
+    .stage[data-state="error"] & {
+        visibility: visible;
+        opacity: 1;
+    }
+
+    // A bar of light sweeping down the screen while the next image is on its way.
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: linear-gradient(transparent 42%, neon(2, 70%, 0.28) 50%, transparent 58%);
+        animation: scan 1.1s linear infinite;
+
+        .stage[data-state="error"] & {
+            display: none;
+        }
+
+        @include calm {
+            display: none;
+        }
+    }
+}
+
+.stage__loader {
+    display: flex;
+    gap: 5px;
+    align-items: flex-end;
+    height: 44px;
+
+    .stage[data-state="error"] & {
+        display: none;
+    }
+
+    i {
+        width: 7px;
+        height: 30%;
+        background: linear-gradient(neon(2, 70%), neon(1));
+        border-radius: 4px;
+        box-shadow: 0 0 12px neon(1, 60%, 0.7);
+        animation: bars 0.94s ease-in-out infinite;
+
+        @for $i from 1 through 7 {
+            &:nth-child(#{$i}) {
+                animation-delay: #{-0.13 * $i}s;
+            }
+        }
+    }
+}
+
+.stage__message {
+    @include neon-text(2);
+
+    max-width: 32ch;
+    font-size: 0.86rem;
+    font-weight: 700;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+
+    &:empty {
+        display: none;
+    }
+
+    // An error is a sentence to read, not a sign to glance at.
+    .stage[data-state="error"] & {
+        font-size: 1rem;
+        letter-spacing: 0.02em;
+        text-shadow: none;
+        text-transform: none;
+    }
+
+    .stage[data-state="loading"] &::after {
+        content: "";
+        animation: ellipsis 1.4s steps(1) infinite;
+    }
+}
+
+// ---------- Previous / next ----------
+
+.stage__nav {
+    position: absolute;
+    top: 50%;
+    z-index: 5;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    font-size: 1.15rem;
+    color: #fff;
+    cursor: pointer;
+    background: rgb(10 5 22 / 0.66);
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    backdrop-filter: blur(8px);
+    translate: 0 -50%;
+    transition:
+        scale 0.2s $ease-spring,
+        border-color 0.2s,
+        box-shadow 0.2s,
+        opacity 0.2s;
+
+    &--prev {
+        left: 0;
+    }
+
+    &--next {
+        right: 0;
+    }
+
+    &:hover:not(:disabled) {
+        border-color: neon(2, 66%);
+        box-shadow: 0 0 22px neon(2, 60%, 0.6);
+        scale: 1.12;
+    }
+
+    &:active:not(:disabled) {
+        scale: 0.94;
+    }
+
+    &:disabled {
+        cursor: default;
+        opacity: 0.22;
+    }
+
+    html.lowfx & {
+        backdrop-filter: none;
+    }
+}
+
+// ---------- Caption ----------
+
+.caption {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 1rem;
+    padding: 0.8rem 1rem;
+}
+
+.caption__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 0.8rem;
+    align-items: baseline;
+    min-width: 0;
+}
+
+.caption__id {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: neon(2, 74%);
+
+    &:empty {
+        display: none;
+    }
+}
+
+.caption__author {
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.caption__size {
+    font-size: 0.84rem;
+    color: var(--ink-dim);
+}
+
+.caption__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}

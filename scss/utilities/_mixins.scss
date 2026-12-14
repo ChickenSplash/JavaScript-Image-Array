@@ -1,0 +1,57 @@
+@use "config" as *;
+
+// Frosted glass with a hairline border that fades from one palette colour to another.
+@mixin glass($tint: 0.58) {
+    background:
+        linear-gradient(rgba(16, 9, 32, $tint), rgba(16, 9, 32, $tint)) padding-box,
+        linear-gradient(135deg, neon(1, 62%, 0.6), rgb(255 255 255 / 0.1) 30%, rgb(255 255 255 / 0.06) 70%, neon(2, 62%, 0.55)) border-box;
+    border: 1px solid transparent;
+    backdrop-filter: blur(18px) saturate(150%);
+}
+
+// White-hot core with a coloured halo, like a neon tube.
+@mixin neon-text($n) {
+    color: #fff;
+    text-shadow:
+        0 0 3px #fff,
+        0 0 10px neon($n, 66%),
+        0 0 24px neon($n),
+        0 0 52px neon($n, 55%, 0.75);
+}
+
+@mixin sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+@mixin focus-ring {
+    outline: 2px solid neon(2, 72%);
+    outline-offset: 3px;
+}
+
+// Styles for Chill mode. Also applied before JavaScript has chosen a level when the
+// operating system asks for reduced motion, so nothing moves in that first moment.
+@mixin calm {
+    html[data-level="0"] & {
+        @content;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        html:not([data-ready]) & {
+            @content;
+        }
+    }
+}
+
+@mixin rave {
+    html[data-level="2"] & {
+        @content;
+    }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "random-image-fetcher",
+  "private": true,
+  "description": "Fetch random photos, build collections and throw a small rave while you do it. No backend.",
+  "scripts": {
+    "build": "sass scss/style.scss css/style.css",
+    "watch": "sass --watch scss/style.scss css/style.css",
+    "serve": "python3 -m http.server 8000"
+  },
+  "devDependencies": {
+    "sass": "^1.80.0"
+  }
+}

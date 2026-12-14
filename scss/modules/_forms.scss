@@ -1,0 +1,263 @@
+@use "../utilities" as *;
+
+.input {
+    width: 100%;
+    min-height: 2.6rem;
+    padding: 0.5rem 0.85rem;
+    font-weight: 700;
+    color: var(--ink);
+    background: rgb(0 0 0 / 0.4);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    transition:
+        border-color 0.2s,
+        box-shadow 0.2s;
+
+    &::placeholder {
+        font-weight: 500;
+        color: var(--ink-faint);
+    }
+
+    &:hover {
+        border-color: rgb(255 255 255 / 0.28);
+    }
+
+    &:focus-visible {
+        border-color: neon(2, 66%);
+        outline: none;
+        box-shadow:
+            0 0 0 3px neon(2, 60%, 0.25),
+            0 0 22px neon(2, 60%, 0.35);
+    }
+
+    &[aria-invalid="true"] {
+        border-color: var(--danger);
+        box-shadow: 0 0 0 3px rgb(255 77 109 / 0.22);
+    }
+
+    // The steppers do not suit the look; arrow keys still nudge the value.
+    &[type="number"] {
+        appearance: textfield;
+
+        &::-webkit-inner-spin-button,
+        &::-webkit-outer-spin-button {
+            margin: 0;
+            appearance: none;
+        }
+    }
+}
+
+.field {
+    display: grid;
+    gap: 0.3rem;
+    min-width: 0;
+}
+
+.field__label {
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+}
+
+.field-error {
+    margin-top: 0.55rem;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--danger);
+}
+
+// ---------- Toggle switch ----------
+
+.switch {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    font-weight: 700;
+    cursor: pointer;
+
+    input {
+        @include sr-only;
+    }
+}
+
+.switch__track {
+    position: relative;
+    flex: none;
+    width: 2.9rem;
+    height: 1.6rem;
+    background: rgb(0 0 0 / 0.45);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    transition:
+        background-color 0.2s,
+        box-shadow 0.2s;
+
+    &::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 3px;
+        width: 1.15rem;
+        height: 1.15rem;
+        background: #cfc3ea;
+        border-radius: 50%;
+        translate: 0 -50%;
+        transition:
+            translate 0.25s $ease-spring,
+            background-color 0.2s;
+    }
+
+    input:checked + & {
+        background: linear-gradient(135deg, neon(2, 44%), neon(3, 58%));
+        border-color: transparent;
+        box-shadow: 0 0 14px neon(2, 60%, 0.55);
+
+        &::after {
+            background: #fff;
+            translate: 1.3rem -50%;
+        }
+    }
+
+    input:focus-visible + & {
+        @include focus-ring;
+    }
+}
+
+// ---------- Range slider ----------
+
+.slider {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 0.85rem;
+    align-items: center;
+    margin-top: 0.95rem;
+    font-weight: 700;
+
+    output {
+        min-width: 2ch;
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+        color: neon(2, 74%);
+    }
+}
+
+@mixin range-track {
+    height: 6px;
+    background: linear-gradient(90deg, neon(2), neon(3), neon(1));
+    border-radius: 999px;
+}
+
+@mixin range-thumb {
+    width: 18px;
+    height: 18px;
+    background: #fff;
+    border: 0;
+    border-radius: 50%;
+    box-shadow:
+        0 0 0 3px rgb(255 255 255 / 0.16),
+        0 0 14px neon(2);
+}
+
+.range {
+    width: 100%;
+    height: 1.6rem;
+    padding: 0;
+    cursor: pointer;
+    background: transparent;
+    appearance: none;
+
+    &::-webkit-slider-runnable-track {
+        @include range-track;
+    }
+
+    &::-moz-range-track {
+        @include range-track;
+    }
+
+    &::-webkit-slider-thumb {
+        @include range-thumb;
+
+        margin-top: -6px;
+        appearance: none;
+    }
+
+    &::-moz-range-thumb {
+        @include range-thumb;
+    }
+
+    &:focus-visible {
+        outline: none;
+
+        &::-webkit-slider-thumb {
+            box-shadow:
+                0 0 0 4px neon(2, 66%, 0.55),
+                0 0 18px neon(2);
+        }
+
+        &::-moz-range-thumb {
+            box-shadow:
+                0 0 0 4px neon(2, 66%, 0.55),
+                0 0 18px neon(2);
+        }
+    }
+
+    &--mini {
+        width: 84px;
+    }
+}
+
+// ---------- Segmented control (the intensity switch) ----------
+
+.segmented {
+    display: inline-flex;
+    padding: 3px;
+    background: rgb(0 0 0 / 0.4);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+}
+
+.segmented__item {
+    position: relative;
+    cursor: pointer;
+
+    // Invisible but still focusable, so the radio group keeps its native keyboard behaviour.
+    input {
+        position: absolute;
+        inset: 0;
+        margin: 0;
+        cursor: pointer;
+        opacity: 0;
+    }
+
+    span {
+        display: block;
+        padding: 0.4rem 0.8rem;
+        font-size: 0.74rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--ink-dim);
+        border-radius: 999px;
+        transition:
+            color 0.2s,
+            background-color 0.2s,
+            box-shadow 0.2s;
+    }
+
+    &:hover span {
+        color: #fff;
+    }
+
+    input:checked + span {
+        color: #fff;
+        text-shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+        background: linear-gradient(135deg, neon(1, 54%), neon(3, 58%));
+        box-shadow: 0 0 16px neon(1, 60%, 0.6);
+    }
+
+    input:focus-visible + span {
+        @include focus-ring;
+    }
+}

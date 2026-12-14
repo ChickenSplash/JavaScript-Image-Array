@@ -1,0 +1,42 @@
+@use "../utilities" as *;
+
+.layout {
+    display: grid;
+    grid-template-areas:
+        "stage"
+        "deck"
+        "reel"
+        "collection";
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    padding-block: 0.5rem 3rem;
+
+    @include breakpoint("large") {
+        grid-template-areas:
+            "stage deck"
+            "reel deck"
+            "collection collection";
+        grid-template-columns: minmax(0, 1fr) 360px;
+        align-items: start;
+    }
+}
+
+.layout__stage {
+    grid-area: stage;
+    min-width: 0;
+}
+
+.layout__deck {
+    grid-area: deck;
+    min-width: 0;
+}
+
+.layout__reel {
+    grid-area: reel;
+    min-width: 0;
+}
+
+.layout__collection {
+    grid-area: collection;
+    min-width: 0;
+}

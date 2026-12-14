@@ -1,0 +1,206 @@
+@keyframes spin {
+    to {
+        --spin: 360deg;
+    }
+}
+
+@keyframes slide-gradient {
+    to {
+        background-position: 300% 0;
+    }
+}
+
+@keyframes shine {
+    0%,
+    55% {
+        translate: -110% 0;
+    }
+
+    100% {
+        translate: 110% 0;
+    }
+}
+
+@keyframes shake {
+    20% {
+        translate: -7px 0;
+    }
+
+    40% {
+        translate: 6px 0;
+    }
+
+    60% {
+        translate: -4px 0;
+    }
+
+    80% {
+        translate: 2px 0;
+    }
+}
+
+@keyframes bars {
+    0%,
+    100% {
+        height: 22%;
+    }
+
+    50% {
+        height: 100%;
+    }
+}
+
+@keyframes scan {
+    from {
+        translate: 0 -100%;
+    }
+
+    to {
+        translate: 0 100%;
+    }
+}
+
+@keyframes enter {
+    from {
+        opacity: 0;
+        scale: 1.04;
+        filter: blur(10px) brightness(1.6);
+    }
+}
+
+@keyframes slam {
+    0% {
+        scale: 1.045;
+        filter: brightness(1.22) saturate(1.2);
+    }
+
+    100% {
+        scale: 1;
+        filter: none;
+    }
+}
+
+@keyframes card-in {
+    from {
+        opacity: 0;
+        translate: 0 18px;
+        scale: 0.94;
+    }
+}
+
+@keyframes toast-in {
+    from {
+        opacity: 0;
+        translate: 30px 0;
+        scale: 0.92;
+    }
+}
+
+@keyframes toast-out {
+    to {
+        opacity: 0;
+        translate: 30px 0;
+    }
+}
+
+@keyframes bump {
+    40% {
+        scale: 1.05;
+    }
+}
+
+@keyframes pop {
+    from {
+        opacity: 0;
+        scale: 0.94;
+        translate: 0 12px;
+    }
+}
+
+// A tired neon tube: mostly steady, with the odd stutter.
+@keyframes flicker {
+    0%,
+    19%,
+    22%,
+    62%,
+    64%,
+    100% {
+        opacity: 1;
+    }
+
+    20%,
+    21%,
+    63% {
+        opacity: 0.45;
+    }
+}
+
+@keyframes sway {
+    from {
+        rotate: -2.5deg;
+    }
+
+    to {
+        rotate: 2.5deg;
+    }
+}
+
+@keyframes drift {
+    to {
+        translate: 4% -3%;
+        rotate: 8deg;
+    }
+}
+
+@keyframes heartbeat {
+    0% {
+        scale: 1;
+    }
+
+    30% {
+        scale: 1.4;
+    }
+
+    60% {
+        scale: 0.92;
+    }
+
+    100% {
+        scale: 1;
+    }
+}
+
+@keyframes invite {
+    0% {
+        box-shadow: 0 0 0 0 hsl(var(--h2) 100% 62% / 0.65);
+    }
+
+    100% {
+        box-shadow: 0 0 0 14px hsl(var(--h2) 100% 62% / 0);
+    }
+}
+
+@keyframes spinner {
+    to {
+        rotate: 360deg;
+    }
+}
+
+@keyframes ellipsis {
+    0% {
+        content: "";
+    }
+
+    25% {
+        content: ".";
+    }
+
+    50% {
+        content: "..";
+    }
+
+    75%,
+    100% {
+        content: "...";
+    }
+}

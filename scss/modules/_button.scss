@@ -1,16 +1,125 @@
-@use "../utilities/" as *;
-@use "sass:color";
+@use "../utilities" as *;
 
-button {
-    background-color: $theme-color-dark-2;
-    border: 1px $theme-border solid;
-    border-radius: 4px;
-    padding: 10px 20px;
-    transition: border 0.2s, background-color 0.2s;
+.btn {
+    display: inline-flex;
+    gap: 0.5em;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.5rem;
+    padding: 0.45rem 0.95rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-decoration: none;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--ink);
+    cursor: pointer;
+    background: rgb(255 255 255 / 0.06);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    transition:
+        background-color 0.2s,
+        border-color 0.2s,
+        box-shadow 0.2s,
+        color 0.2s,
+        scale 0.15s $ease-spring;
 
-    &:hover {
-        border: 1px $theme-trim solid;
-        background-color: color.adjust($theme-color-dark-2, $lightness: -10%);
-        cursor: pointer;
+    &:hover:not(:disabled) {
+        color: #fff;
+        background: rgb(255 255 255 / 0.12);
+        border-color: neon(2, 66%, 0.85);
+        box-shadow:
+            0 0 18px neon(2, 60%, 0.38),
+            inset 0 0 12px neon(2, 60%, 0.14);
+    }
+
+    &:active:not(:disabled) {
+        scale: 0.95;
+    }
+
+    &:disabled {
+        cursor: not-allowed;
+        opacity: 0.38;
+    }
+
+    &--icon {
+        width: 2.5rem;
+        padding: 0;
+    }
+
+    &--ghost {
+        background: transparent;
+    }
+
+    &--primary {
+        color: #fff;
+        text-shadow: 0 1px 2px rgb(0 0 0 / 0.45);
+        background: linear-gradient(135deg, neon(1, 54%), neon(3, 58%));
+        border-color: transparent;
+
+        &:hover:not(:disabled) {
+            background: linear-gradient(135deg, neon(1, 60%), neon(3, 64%));
+            border-color: transparent;
+            box-shadow: 0 0 22px neon(1, 60%, 0.6);
+        }
+    }
+
+    // Destructive actions glow red, and stay red while armed for the confirming press.
+    &--danger:hover:not(:disabled),
+    &.is-armed,
+    &.is-armed:hover:not(:disabled) {
+        color: #fff;
+        background: rgb(255 77 109 / 0.22);
+        border-color: var(--danger);
+        box-shadow: 0 0 20px rgb(255 77 109 / 0.45);
+    }
+
+    &--heart[aria-pressed="true"] {
+        color: #fff;
+        background: linear-gradient(135deg, neon(1, 54%), #ff3d7f);
+        border-color: transparent;
+        box-shadow: 0 0 22px neon(1, 60%, 0.65);
+
+        .icon {
+            fill: currentColor;
+            animation: heartbeat 0.5s $ease-out;
+        }
+    }
+
+    // The sound button shows one of two icons, and beckons until it has been pressed.
+    &--sound {
+        .icon--on {
+            display: none;
+        }
+
+        &[aria-pressed="false"] {
+            animation: invite 1.8s ease-out infinite;
+
+            @include calm {
+                animation: none;
+            }
+
+            // Once the music has been tried, the point is made.
+            html.has-sounded & {
+                animation: none;
+            }
+        }
+
+        &[aria-pressed="true"] {
+            color: #fff;
+            border-color: neon(2, 66%);
+            box-shadow:
+                0 0 20px neon(2, 60%, 0.5),
+                inset 0 0 14px neon(2, 60%, 0.2);
+
+            .icon--on {
+                display: block;
+            }
+
+            .icon--off {
+                display: none;
+            }
+        }
     }
 }

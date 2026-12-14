@@ -1,0 +1,24 @@
+// Registered so the browser can animate it: an unregistered custom property cannot be tweened.
+@property --spin {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 0deg;
+}
+
+:root {
+    // Palette hues, in degrees. Rewritten by js/fx/palette.js for every photo.
+    --h1: 318;
+    --h2: 187;
+    --h3: 265;
+
+    --bg: #06030d;
+    --ink: #f6f0ff;
+    --ink-dim: rgb(216 203 242 / 0.74);
+    --ink-faint: rgb(216 203 242 / 0.46);
+    --line: rgb(255 255 255 / 0.13);
+    --danger: #ff4d6d;
+    --ok: #3dffb0;
+    --radius: 16px;
+
+    color-scheme: dark;
+}

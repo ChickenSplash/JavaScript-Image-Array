@@ -1,0 +1,94 @@
+@use "../utilities" as *;
+
+.reel__head {
+    display: flex;
+    gap: 0.8rem;
+    align-items: center;
+
+    .panel__title {
+        flex: 1;
+        margin: 0;
+    }
+
+    .btn {
+        min-height: 2rem;
+        padding-block: 0.2rem;
+    }
+}
+
+.reel__strip {
+    position: relative; // so thumbnails measure their offset from the strip when centring
+    display: flex;
+    gap: 0.6rem;
+    min-height: 5.4rem;
+    padding: 0.5rem 0.25rem 0.6rem;
+    margin-top: 0.6rem;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+
+    &:empty::before {
+        content: "Your set list will build up here.";
+        align-self: center;
+        font-size: 0.86rem;
+        color: var(--ink-faint);
+    }
+}
+
+.reel__item {
+    flex: none;
+    scroll-snap-align: center;
+}
+
+.thumb {
+    position: relative;
+    display: block;
+    width: 112px;
+    aspect-ratio: 16 / 10;
+    padding: 0;
+    overflow: hidden;
+    cursor: pointer;
+    background: #120a22;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    opacity: 0.62;
+    transition:
+        opacity 0.2s,
+        translate 0.2s $ease-spring,
+        border-color 0.2s,
+        box-shadow 0.2s;
+
+    &:hover {
+        border-color: neon(2, 66%, 0.85);
+        opacity: 1;
+        translate: 0 -3px;
+    }
+
+    &[aria-current="true"] {
+        border-color: neon(1);
+        box-shadow: 0 0 18px neon(1, 60%, 0.75);
+        opacity: 1;
+    }
+
+    &.is-broken .thumb__img {
+        visibility: hidden;
+    }
+}
+
+.thumb__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.thumb__id {
+    position: absolute;
+    bottom: 3px;
+    left: 4px;
+    padding: 0.05em 0.4em;
+    font-size: 0.62rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    background: rgb(0 0 0 / 0.62);
+    border-radius: 5px;
+}

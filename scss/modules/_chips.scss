@@ -1,0 +1,89 @@
+@use "../utilities" as *;
+
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: 0.9rem;
+
+    // One per line, for the list of collections.
+    &--stack {
+        flex-direction: column;
+        flex-wrap: nowrap;
+        max-height: 14rem;
+        padding: 2px;
+        overflow-y: auto;
+        scrollbar-width: thin;
+
+        &:empty {
+            display: none;
+        }
+    }
+}
+
+.chip {
+    display: inline-flex;
+    gap: 0.5em;
+    align-items: center;
+    padding: 0.36rem 0.78rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    cursor: pointer;
+    background: rgb(255 255 255 / 0.05);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    transition:
+        color 0.2s,
+        background-color 0.2s,
+        border-color 0.2s,
+        box-shadow 0.2s;
+
+    &:hover {
+        color: #fff;
+        border-color: neon(2, 66%, 0.75);
+    }
+
+    &[aria-pressed="true"],
+    &.is-active {
+        color: #fff;
+        text-shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+        background: linear-gradient(135deg, neon(2, 42%), neon(3, 58%));
+        border-color: transparent;
+        box-shadow: 0 0 16px neon(2, 60%, 0.45);
+    }
+
+    // A collection: an email, which may be long, and how many photos it holds.
+    &--radio {
+        flex: none;
+        justify-content: space-between;
+        padding: 0.5rem 0.6rem 0.5rem 0.9rem;
+        font-size: 0.84rem;
+        letter-spacing: 0;
+        text-transform: none;
+
+        &:has(input:focus-visible) {
+            @include focus-ring;
+        }
+    }
+}
+
+.chip__text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.chip__count {
+    flex: none;
+    min-width: 1.9em;
+    padding: 0.05em 0.5em;
+    font-size: 0.72rem;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    background: rgb(0 0 0 / 0.38);
+    border-radius: 999px;
+}

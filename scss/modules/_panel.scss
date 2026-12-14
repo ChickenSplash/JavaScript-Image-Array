@@ -1,0 +1,61 @@
+@use "../utilities" as *;
+
+.panel {
+    @include glass;
+
+    padding: 1rem 1.1rem 1.15rem;
+    border-radius: var(--radius);
+    box-shadow: 0 12px 40px rgb(0 0 0 / 0.38);
+
+    // Struggling device: swap the live blur for a plain, more opaque fill.
+    html.lowfx & {
+        @include glass(0.9);
+
+        backdrop-filter: none;
+    }
+}
+
+.panel__title {
+    display: flex;
+    gap: 0.65em;
+    align-items: center;
+    margin-bottom: 0.85rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+
+    &::before {
+        content: "";
+        width: 0.55em;
+        height: 0.55em;
+        background: neon(1);
+        border-radius: 50%;
+        box-shadow: 0 0 10px neon(1);
+    }
+}
+
+.hint {
+    margin-top: 0.75rem;
+    font-size: 0.8rem;
+    color: var(--ink-dim);
+}
+
+.badge {
+    padding: 0.3em 0.85em;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: neon(2, 76%);
+    border: 1px solid neon(2, 66%, 0.6);
+    border-radius: 999px;
+}
+
+.counter {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: neon(2, 74%);
+}

@@ -1,0 +1,181 @@
+@use "../utilities" as *;
+
+html {
+    scrollbar-color: neon(3, 62%, 0.6) transparent;
+    scrollbar-width: thin;
+}
+
+body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    font-family: $font-ui;
+    font-weight: 500;
+    line-height: 1.5;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+    color: #fff;
+    background: neon(1, 52%, 0.7);
+}
+
+:focus-visible {
+    @include focus-ring;
+}
+
+a {
+    color: neon(2, 74%);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+
+    &:hover {
+        color: #fff;
+    }
+}
+
+kbd {
+    display: inline-block;
+    min-width: 1.9em;
+    padding: 0.12em 0.5em;
+    font: 700 0.78rem $font-ui;
+    text-align: center;
+    color: #fff;
+    background: rgb(255 255 255 / 0.1);
+    border: 1px solid rgb(255 255 255 / 0.26);
+    border-bottom-width: 2px;
+    border-radius: 6px;
+}
+
+code {
+    padding: 0.1em 0.4em;
+    font-size: 0.9em;
+    background: rgb(255 255 255 / 0.1);
+    border-radius: 5px;
+}
+
+.container {
+    width: min(100% - 2rem, 1480px);
+    margin-inline: auto;
+}
+
+.sr-only {
+    @include sr-only;
+}
+
+.skip-link {
+    position: fixed;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: layer("boot");
+    padding: 0.6rem 1rem;
+    font-weight: 700;
+    color: #fff;
+    background: #1a0f33;
+    border: 1px solid neon(2);
+    border-radius: 10px;
+    translate: 0 -200%;
+
+    &:focus {
+        translate: 0 0;
+    }
+}
+
+.sprite {
+    position: absolute;
+    overflow: hidden;
+}
+
+.icon {
+    flex: none;
+    width: 1.15em;
+    height: 1.15em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+// ---------- Fixed layers ----------
+
+.backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: layer("backdrop");
+    width: 100%;
+    height: 100%;
+}
+
+// No WebGL: stand in with slow-moving washes of the same three colours.
+html.no-webgl {
+    .backdrop {
+        display: none;
+    }
+
+    body::before {
+        content: "";
+        position: fixed;
+        inset: -20%;
+        z-index: layer("backdrop");
+        background:
+            radial-gradient(40% 50% at 20% 12%, neon(1, 55%, 0.38), transparent 70%),
+            radial-gradient(45% 50% at 84% 16%, neon(2, 55%, 0.3), transparent 70%),
+            radial-gradient(60% 50% at 50% 100%, neon(3, 55%, 0.38), transparent 70%);
+        animation: drift 26s ease-in-out infinite alternate;
+    }
+
+    &[data-level="0"] body::before {
+        animation: none;
+    }
+}
+
+.sparkles {
+    position: fixed;
+    inset: 0;
+    z-index: layer("sparkles");
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    pointer-events: none;
+}
+
+.topbar,
+.layout,
+.footer {
+    position: relative;
+    z-index: layer("content");
+}
+
+.boot-error {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    left: 1rem;
+    z-index: layer("boot");
+    max-width: 36rem;
+    margin-inline: auto;
+    padding: 1rem 1.25rem;
+    background: #1c0a18;
+    border: 1px solid var(--danger);
+    border-radius: 14px;
+    box-shadow: 0 0 40px rgb(255 77 109 / 0.35);
+
+    h2 {
+        margin-bottom: 0.4rem;
+        font-weight: 700;
+        color: var(--danger);
+    }
+}
+
+.footer {
+    display: grid;
+    gap: 0.35rem;
+    padding-block: 1rem 5.5rem; // clear of the LED strip along the floor
+    font-size: 0.84rem;
+    text-align: center;
+    text-shadow: 0 1px 6px #000;
+    color: var(--ink-dim);
+}
